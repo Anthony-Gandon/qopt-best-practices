@@ -33,6 +33,7 @@ class BackendEvaluator:
         num_qubits: int,
         subset_finder: Callable | None = None,
         metric_eval: Callable | None = None,
+        verbose: bool = False
     ):
         """
         Args:
@@ -52,9 +53,13 @@ class BackendEvaluator:
 
         # evaluating the subsets
         scores = [
-            metric_eval(subset, self.backend, self.coupling_map.get_edges())
+            metric_eval(subset, self.backend, self.coupling_map.get_edges(), verbose=False)
             for subset in qubit_subsets
         ]
+        if verbose:
+            print("ALL SCORES")
+            for subset, score in zip(qubit_subsets, scores):
+                print(f"{score:.05f}", subset)
 
         # Return the best subset sorted by score
         best_subset, best_score = min(zip(qubit_subsets, scores), key=lambda x: -x[1])

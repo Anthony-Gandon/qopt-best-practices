@@ -8,7 +8,7 @@ import rustworkx as rx
 TWO_Q_GATES = ["cx", "ecr", "cz"]
 
 
-def evaluate_fidelity(path: list[int], backend: Backend, edges: rx.EdgeList) -> float:
+def evaluate_fidelity(path: list[int], backend: Backend, edges: rx.EdgeList, verbose: bool=False) -> float:
     """Evaluates fidelity on a given list of qubits based on the two-qubit gate error
     for a specific backend.
 
@@ -51,6 +51,15 @@ def evaluate_fidelity(path: list[int], backend: Backend, edges: rx.EdgeList) -> 
         return 0.0
 
     fidelity = 1.0
+    list_fidelities = []
     for idx in range(len(path) - 1):
-        fidelity *= two_qubit_fidelity[(path[idx], path[idx + 1])]
+        fid_idx = two_qubit_fidelity[(path[idx], path[idx + 1])]
+        fidelity *= fid_idx
+        list_fidelities.append((path[idx], path[idx + 1], fid_idx))
+
+    if verbose:
+        print("============")
+        print(two_qubit_fidelity)
+        print(list_fidelities)
+    
     return fidelity
