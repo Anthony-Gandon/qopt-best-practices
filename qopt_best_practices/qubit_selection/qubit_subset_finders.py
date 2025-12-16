@@ -9,7 +9,7 @@ from qiskit.transpiler import CouplingMap
 from qiskit.providers import Backend
 
 
-def find_lines(length: int, backend: Backend) -> list[int]:
+def find_lines(length: int, backend: Backend) -> list[list[int]]:
     """Finds all possible lines of length `length` for a specific backend topology.
 
     This method can take quite some time to run on large devices since there
@@ -49,8 +49,10 @@ def find_lines(length: int, backend: Backend) -> list[int]:
     return paths
 
 
-def find_simple_cycles(length: int, backend, coupling_map: CouplingMap | None = None) -> list[int]:
+def find_simple_cycles(length: int, backend, coupling_map: CouplingMap | None = None) -> list[list[int]]:
     """Finds all possible simple cycles of length `length` for a specific backend topology.
+
+    This method implement the expected boundary condition by returning [a,b,c,a] instead of [a,b,c]
 
     This method can take quite some time to run on large devices since there
     are many paths.
@@ -69,7 +71,7 @@ def find_simple_cycles(length: int, backend, coupling_map: CouplingMap | None = 
 
     paths = np.asarray(
         [
-            (list(a), list(sorted(list(a))))
+            (list(a) + list(a)[0:1], list(sorted(list(a) + list(a)[0:1])))
             for a in all_paths if len(a)==length
         ]
     )

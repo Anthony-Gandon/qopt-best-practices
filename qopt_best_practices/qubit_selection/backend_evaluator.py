@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 from collections.abc import Callable
+import numpy as np
 
 from qiskit.transpiler import CouplingMap
 from qiskit.providers import Backend
 
 from .metric_evaluators import evaluate_fidelity
 from .qubit_subset_finders import find_lines
+
+def argsort(seq):
+    # http://stackoverflow.com/questions/3071415/efficient-method-to-calculate-the-rank-vector-of-a-list-in-python
+    return sorted(range(len(seq)), key=lambda i:seq[i])
 
 
 class BackendEvaluator:
@@ -57,12 +62,15 @@ class BackendEvaluator:
             for subset in qubit_subsets
         ]
         if verbose:
+            # num_metrics = len(scores[0])
             print("ALL SCORES")
-            for subset, score in zip(qubit_subsets, scores):
-                print(f"{score:.05f}", subset)
+            order = argsort(scores)[::-1]
+            for index in order:
+                print(f"{scores[index]}", qubit_subsets[index])
 
         # Return the best subset sorted by score
-        best_subset, best_score = min(zip(qubit_subsets, scores), key=lambda x: -x[1])
-        num_subsets = len(qubit_subsets)
+        best_subset, best_score = max(zip(qubit_subsets, scores), key=lambda x: x[1])
+        # num_subsets = len(qubit_subsets)
 
-        return best_subset, best_score, num_subsets
+        return best_subset, best_score, qubit_subsets, scores
+    
